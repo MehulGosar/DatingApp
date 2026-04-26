@@ -427,3 +427,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Removing app-settings and secret files from the repository, as they can contain sensitive information
+appsettings*.json
