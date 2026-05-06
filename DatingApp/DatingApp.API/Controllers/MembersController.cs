@@ -1,6 +1,7 @@
 ﻿using DatingApp.API.Data;
 using DatingApp.API.Models.Domain;
 using DatingApp.API.Models.DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,9 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DatingApp.API.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class MembersController : ControllerBase
+    [Authorize]
+    public class MembersController : BaseApiController
     {
         private readonly AppDbContext appDbContext;
 
@@ -20,7 +20,7 @@ namespace DatingApp.API.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<MemberDto>>> GetAllMembers()
+        public async Task<ActionResult<List<UserDto>>> GetAllMembers()
         {
             var membersDM = await appDbContext.Users.ToListAsync();
             
@@ -30,11 +30,11 @@ namespace DatingApp.API.Controllers
             //    return NotFound();
             //}
 
-            List<MemberDto> MembersList = new List<MemberDto>();
+            List<UserDto> MembersList = new List<UserDto>();
 
             foreach (var member in membersDM)
             {
-                MemberDto memberDto = new MemberDto()
+                UserDto memberDto = new UserDto()
                 {
                     Id = member.Id,
                     UserName = member.UserName,
@@ -49,14 +49,14 @@ namespace DatingApp.API.Controllers
 
         [HttpGet]
         [Route("{Id:Guid}")]
-        public async Task<ActionResult<MemberDto>> GetMember([FromRoute] Guid Id)
+        public async Task<ActionResult<UserDto>> GetMember([FromRoute] Guid Id)
         {
             var memberDM = await appDbContext.Users.FirstOrDefaultAsync(x => x.Id == Id);
             if (memberDM == null)
             {
                 return NotFound();
             }
-            MemberDto memberDto = new MemberDto()
+            UserDto memberDto = new UserDto()
             {
                 Id = memberDM.Id,
                 UserName = memberDM.UserName,
